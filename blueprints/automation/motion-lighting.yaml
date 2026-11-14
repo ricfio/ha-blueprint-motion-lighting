@@ -1,0 +1,335 @@
+blueprint:
+  name: Motion Lighting
+  description: |
+    ### 💡 Motion Lighting
+
+    **Version:** `0.1.0`
+
+    Automatically turns lights on when motion is detected and turns them off after a configurable period without motion.
+
+    Supports:
+    - **Motion Control**: One or more motion or occupancy sensors.
+    - **Light Management**: One or more target lights, managing only lights that are off when motion is detected.
+    - **Lux Control**: Optional activation based on ambient illuminance.
+    - **Turn-On Options**: Optional transition and brightness control.
+    - **Turn-Off Options**: Optional transition control.
+    - **Manual Cancellation**: A manual light-off cancels the current cycle.
+
+  domain: automation
+  author: Riccardo Fiorenza
+  homeassistant:
+    min_version: "2024.6.0"
+
+  input:
+    triggers:
+      name: Triggers *
+      icon: mdi:cog-outline
+      collapsed: false
+      input:
+        motion_sensors:
+          name: Motion Sensors
+          description: Motion sensors that will trigger the automation.
+          selector:
+            entity:
+              filter:
+                - domain: binary_sensor
+              multiple: true
+
+    lights:
+      name: Lights *
+      icon: mdi:lightbulb-outline
+      collapsed: false
+      input:
+        target_lights:
+          name: Target Lights
+          description: Lights that will be turned on/off by the automation.
+          selector:
+            entity:
+              filter:
+                - domain: light
+              multiple: true
+        turn_off_delay:
+          name: Turn off delay
+          description: Seconds without motion before turning off.
+          default: 60
+          selector:
+            number:
+              min: 0
+              max: 3600
+              step: 1
+              unit_of_measurement: s
+              mode: slider
+
+    lux_options:
+      name: Lux Options
+      icon: mdi:brightness-5
+      collapsed: true
+      input:
+        use_lux:
+          name: Use Lux Control
+          description: Enable lux control for turning on lights.
+          default: false
+          selector:
+            boolean:
+
+        lux_sensor:
+          name: Lux Sensor
+          description: Sensor for measuring ambient light levels.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: sensor
+
+        lux_threshold:
+          name: Lux Threshold
+          description: Lux threshold for turning on the lights.
+          default: 50
+          selector:
+            number:
+              min: 0
+              max: 2000
+              step: 1
+              unit_of_measurement: lx
+              mode: box
+
+    turn_on_options:
+      name: Turn On Options
+      icon: mdi:lightbulb-on-outline
+      collapsed: true
+      input:
+        turn_on_transition_enabled:
+          name: Use Transitions
+          description: Enable transitions when turning lights on.
+          default: true
+          selector:
+            boolean:
+
+        turn_on_transition_seconds:
+          name: Turn On Transition
+          description: Duration of the transition when turning lights on.
+          default: 1
+          selector:
+            number:
+              min: 0
+              max: 10
+              step: 0.5
+              unit_of_measurement: s
+              mode: slider
+
+        turn_on_brightness_enabled:
+          name: Use Brightness Control
+          description: Enable brightness control when turning lights on.
+          default: true
+          selector:
+            boolean:
+
+        turn_on_brightness_percent:
+          name: Brightness at Turn On
+          description: Brightness level when lights are turned on.
+          default: 30
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+              mode: slider
+
+    turn_off_options:
+      name: Turn Off Options
+      icon: mdi:lightbulb-off-outline
+      collapsed: true
+      input:
+        turn_off_transition_enabled:
+          name: Use Transitions
+          description: Enable transitions when turning lights off.
+          default: true
+          selector:
+            boolean:
+
+        turn_off_transition_seconds:
+          name: Turn Off Transition
+          description: Duration of the transition when turning lights off.
+          default: 2
+          selector:
+            number:
+              min: 0
+              max: 10
+              step: 0.5
+              unit_of_measurement: s
+              mode: slider
+
+    debug:
+      name: Debug
+      icon: mdi:bug
+      collapsed: true
+      input:
+        debug:
+          name: Log Debug
+          default: false
+          selector:
+            boolean:
+
+mode: single
+max_exceeded: silent
+
+variables:
+  motion_sensors: !input motion_sensors
+  target_lights: !input target_lights
+  turn_off_delay: !input turn_off_delay
+  use_lux: !input use_lux
+  lux_sensor: !input lux_sensor
+  lux_threshold: !input lux_threshold
+  turn_on_transition_enabled: !input turn_on_transition_enabled
+  turn_on_transition_seconds: !input turn_on_transition_seconds
+  turn_on_brightness_enabled: !input turn_on_brightness_enabled
+  turn_on_brightness_percent: !input turn_on_brightness_percent
+  turn_off_transition_enabled: !input turn_off_transition_enabled
+  turn_off_transition_seconds: !input turn_off_transition_seconds
+  manual_cancel: false
+  light_turn_on_data: >-
+    {% set data = {} %}
+    {% if turn_on_transition_enabled and turn_on_transition_seconds is defined and turn_on_transition_seconds | float > 0 %}
+      {% set data = data | combine({'transition': turn_on_transition_seconds | float}) %}
+    {% endif %}
+    {% if turn_on_brightness_enabled and turn_on_brightness_percent is defined and turn_on_brightness_percent | int > 0 %}
+      {% set data = data | combine({'brightness_pct': turn_on_brightness_percent | int}) %}
+    {% endif %}
+    {{ data }}
+  light_turn_off_data: >-
+    {% set data = {} %}
+    {% if turn_off_transition_enabled and turn_off_transition_seconds is defined and turn_off_transition_seconds | float > 0 %}
+      {% set data = data | combine({'transition': turn_off_transition_seconds | float}) %}
+    {% endif %}
+    {{ data }}
+  debug: !input debug
+
+triggers:
+  - trigger: state
+    entity_id: !input motion_sensors
+    to: "on"
+
+conditions: []
+
+actions:
+  - condition: template
+    value_template: >-
+      {{ expand(motion_sensors)
+         | selectattr('state', 'eq', 'on')
+         | list | count > 0 }}
+
+  - variables:
+      eligible_lights: >-
+        {{ expand(target_lights)
+           | selectattr('state', 'eq', 'off')
+           | map(attribute='entity_id') | list }}
+
+  - condition: template
+    value_template: "{{ eligible_lights | count > 0 }}"
+
+  - condition: template
+    value_template: >-
+      {{ not use_lux or
+         (lux_sensor | string | length > 0
+          and is_number(states(lux_sensor))
+          and states(lux_sensor) | float < lux_threshold) }}
+
+  - variables:
+      managed_lights: "{{ eligible_lights }}"
+
+  - if:
+      - condition: template
+        value_template: "{{ debug }}"
+    then:
+      - action: system_log.write
+        data:
+          level: info
+          message: >-
+            Motion Lighting: Turn on requested.
+            Managed Lights: {{ managed_lights }}
+
+  - action: light.turn_on
+    target:
+      entity_id: "{{ managed_lights }}"
+    data:
+      "{{ light_turn_on_data }}"
+
+  - wait_template: >-
+      {{ expand(motion_sensors)
+         | selectattr('state', 'ne', 'off')
+         | list | count == 0 }}
+
+  - variables:
+      deadline: "{{ as_timestamp(now()) + turn_off_delay }}"
+
+  - repeat:
+      sequence:
+        - wait_for_trigger:
+            - trigger: state
+              entity_id: !input motion_sensors
+              to: "on"
+              id: motion
+            - trigger: state
+              entity_id: !input target_lights
+              to: "off"
+              id: light_off
+          timeout:
+            seconds: >-
+              {{ [0, deadline | float - as_timestamp(now())]
+                 | max | int }}
+          continue_on_timeout: true
+
+        - choose:
+            - conditions:
+                - condition: template
+                  value_template: >-
+                    {{ wait.trigger is not none
+                       and wait.trigger.id == 'light_off' }}
+              sequence:
+                - variables:
+                    managed_lights: >-
+                      {{ managed_lights
+                         | reject('equalto', wait.trigger.entity_id)
+                         | list }}
+                    manual_cancel: true
+
+            - conditions:
+                - condition: template
+                  value_template: >-
+                    {{ wait.trigger is not none
+                       and wait.trigger.id == 'motion'
+                       and not manual_cancel }}
+              sequence:
+                - wait_template: >-
+                    {{ expand(motion_sensors)
+                       | selectattr('state', 'ne', 'off')
+                       | list | count == 0 }}
+                - variables:
+                    deadline: "{{ as_timestamp(now()) + turn_off_delay }}"
+
+      until:
+        - condition: template
+          value_template: >-
+            {{ wait.trigger is none 
+               or managed_lights | count == 0
+               or manual_cancel }}
+
+  - if:
+      - condition: template
+        value_template: "{{ managed_lights | count > 0 }}"
+    then:
+      - action: light.turn_off
+        target:
+          entity_id: "{{ managed_lights }}"
+        data:
+          "{{ light_turn_off_data }}"
+
+  - if:
+      - condition: template
+        value_template: "{{ debug }}"
+    then:
+      - action: system_log.write
+        data:
+          level: info
+          message: "Motion Lighting: automation completed."
