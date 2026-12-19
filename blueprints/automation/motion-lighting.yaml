@@ -141,6 +141,17 @@ blueprint:
       icon: mdi:lightbulb-off-outline
       collapsed: true
       input:
+        manual_cancel_behavior:
+          name: Manual Light Change
+          description: Choose whether manually changing a managed light cancels that light or the entire cycle.
+          default: remove_light
+          selector:
+            select:
+              options:
+                - label: Remove only the changed light
+                  value: remove_light
+                - label: Cancel the entire cycle
+                  value: cancel_cycle
         turn_off_transition_enabled:
           name: Use Transitions
           description: Enable transitions when turning lights off.
@@ -187,6 +198,7 @@ variables:
   turn_on_brightness_percent: !input turn_on_brightness_percent
   turn_off_transition_enabled: !input turn_off_transition_enabled
   turn_off_transition_seconds: !input turn_off_transition_seconds
+  manual_cancel_behavior: !input manual_cancel_behavior
   manual_cancel: false
   light_turn_on_data: >-
     {% set data = {} %}
@@ -257,7 +269,7 @@ actions:
 
   - wait_template: >-
       {{ expand(motion_sensors)
-         | selectattr('state', 'ne', 'off')
+         | selectattr('state', 'eq', 'on')
          | list | count == 0 }}
 
   - variables:
@@ -274,6 +286,10 @@ actions:
               entity_id: !input target_lights
               to: "off"
               id: light_off
+            - trigger: state
+              entity_id: !input target_lights
+              to: "on"
+              id: light_on
           timeout:
             seconds: >-
               {{ [0, deadline | float - as_timestamp(now())]
@@ -292,7 +308,21 @@ actions:
                       {{ managed_lights
                          | reject('equalto', wait.trigger.entity_id)
                          | list }}
-                    manual_cancel: true
+                    manual_cancel: "{{ manual_cancel_behavior == 'cancel_cycle' }}"
+
+            - conditions:
+                - condition: template
+                  value_template: >-
+                    {{ wait.trigger is not none
+                       and wait.trigger.id == 'light_on'
+                       and wait.trigger.entity_id in managed_lights }}
+              sequence:
+                - variables:
+                    managed_lights: >-
+                      {{ managed_lights
+                         | reject('equalto', wait.trigger.entity_id)
+                         | list }}
+                    manual_cancel: "{{ manual_cancel_behavior == 'cancel_cycle' }}"
 
             - conditions:
                 - condition: template
@@ -303,7 +333,7 @@ actions:
               sequence:
                 - wait_template: >-
                     {{ expand(motion_sensors)
-                       | selectattr('state', 'ne', 'off')
+                       | selectattr('state', 'eq', 'on')
                        | list | count == 0 }}
                 - variables:
                     deadline: "{{ as_timestamp(now()) + turn_off_delay }}"

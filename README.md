@@ -78,6 +78,7 @@ Create an automation from the **Motion Lighting** blueprint and configure the fo
 | Use Brightness Control | `true` | Apply the configured brightness when turning lights on. |
 | Brightness at Turn On | `30%` | Brightness used when turning lights on. Range: `1–100%`. |
 | Use Transitions (off) | `true` | Apply a transition when turning lights off. |
+| Manual Light Change | `Remove only the changed light` | Choose whether manually changing a managed light removes only that light or cancels the whole cycle. |
 | Turn Off Transition | `2 s` | Turn-off transition duration. Range: `0–10 s`. |
 | Log Debug | `false` | Write diagnostic messages to the Home Assistant system log. |
 
@@ -92,7 +93,7 @@ Create an automation from the **Motion Lighting** blueprint and configure the fo
 7. The no-motion timer starts. New motion resets the timer after all motion sensors become inactive again.
 8. When the timer expires, the lights managed by that cycle are turned off.
 
-If a managed light is turned off manually while the cycle is active, that light is removed from the cycle and the current cycle is cancelled. Lights that were already on before the activation are not selected for that cycle.
+By default, manually turning a managed light off or on removes only that light from the cycle. Set **Manual Light Change** to **Cancel the entire cycle** if one manual change should stop all automatic turn-off actions for the cycle. Lights that were already on before activation are not selected for that cycle.
 
 ## Lux control
 

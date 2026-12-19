@@ -11,7 +11,12 @@ and this project follows
 
 ### Added
 
-- Nothing yet.
+- Configurable manual light-change behavior for managed lights.
+- Manual changes can now remove only the changed light or cancel the entire cycle.
+
+### Fixed
+
+- Motion sensors in `unknown` or `unavailable` state no longer keep the no-motion timer active.
 
 ## [0.1.0] - 2026-11-14
 
