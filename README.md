@@ -78,7 +78,7 @@ Create an automation from the **Motion Lighting** blueprint and configure the fo
 | Use Brightness Control | `true` | Apply the configured brightness when turning lights on. |
 | Brightness at Turn On | `30%` | Brightness used when turning lights on. Range: `1–100%`. |
 | Use Transitions (off) | `true` | Apply a transition when turning lights off. |
-| Manual Light Change | `Remove only the changed light` | Choose whether manually changing a managed light removes only that light or cancels the whole cycle. |
+| Managed Light State Changes | `Remove only the changed light` | Choose whether a managed light changing to on or off removes only that light from the cycle or cancels the whole cycle. Changes made by users and other automations are treated the same. |
 | Turn-Off Countdown Timer | — | Optional `timer` helper that exposes the countdown while managed lights are waiting to turn off. Create a separate helper for each blueprint automation. |
 | Turn Off Transition | `2 s` | Turn-off transition duration. Range: `0–10 s`. |
 | Log Debug | `false` | Write diagnostic messages to the Home Assistant system log. |
@@ -94,7 +94,7 @@ Create an automation from the **Motion Lighting** blueprint and configure the fo
 7. The no-motion timer starts. New motion resets the timer after all motion sensors become inactive again.
 8. When the timer expires, the lights managed by that cycle are turned off.
 
-By default, manually turning a managed light off or on removes only that light from the cycle. Set **Manual Light Change** to **Cancel the entire cycle** if one manual change should stop all automatic turn-off actions for the cycle. Lights that were already on before activation are not selected for that cycle.
+By default, a managed light changing to `on` or `off` during the active cycle removes only that light from the cycle. Set **Managed Light State Changes** to **Cancel the entire cycle** to stop automatic turn-off actions for all lights in that cycle. The blueprint detects state transitions, not their source, so a transition caused by another automation is treated the same as one caused by a user. A brightness change that leaves the light state as `on` does not count as a state transition.
 
 ### Turn-off countdown helper
 
@@ -145,7 +145,7 @@ Check the **Turn off delay** value and confirm that all configured motion sensor
 
 ## Version
 
-Current planned release: **0.1.0**.
+Current release: **0.2.0**.
 
 Project repository: [ricfio/ha-blueprint-motion-lighting](https://github.com/ricfio/ha-blueprint-motion-lighting).
 

@@ -3,7 +3,7 @@ blueprint:
   description: |
     ### 💡 Motion Lighting
 
-    **Version:** `0.1.0`
+    **Version:** `0.2.0`
 
     Automatically turns lights on when motion is detected and turns them off after a configurable period without motion.
 
@@ -13,7 +13,7 @@ blueprint:
     - **Lux Control**: Optional activation based on ambient illuminance.
     - **Turn-On Options**: Optional transition and brightness control.
     - **Turn-Off Options**: Optional transition control.
-    - **Manual Cancellation**: A manual light-off cancels the current cycle.
+    - **Managed Light State Changes**: Choose whether a managed light changing state removes only that light or cancels the cycle.
 
   domain: automation
   author: Riccardo Fiorenza
@@ -151,8 +151,8 @@ blueprint:
                 - domain: timer
 
         manual_cancel_behavior:
-          name: Manual Light Change
-          description: Choose whether manually changing a managed light cancels that light or the entire cycle.
+          name: Managed Light State Changes
+          description: Choose how a managed light changing to on or off affects the active cycle. Changes made by users and other automations are treated the same.
           default: remove_light
           selector:
             select:

@@ -11,8 +11,13 @@ and this project follows
 
 ### Added
 
-- Configurable manual light-change behavior for managed lights.
-- Manual changes can now remove only the changed light or cancel the entire cycle.
+- Nothing yet.
+
+## [0.2.0] - 2026-12-20
+
+### Added
+
+- Configurable handling of managed lights changing to `on` or `off`: remove the changed light from the cycle or cancel the entire cycle. Changes by users and other automations are treated alike.
 - Optional timer helper to expose the remaining turn-off countdown.
 
 ### Fixed
@@ -35,5 +40,6 @@ and this project follows
 - Optional debug logging.
 - English documentation and Home Assistant import instructions.
 
-[Unreleased]: https://github.com/ricfio/ha-blueprint-motion-lighting/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ricfio/ha-blueprint-motion-lighting/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ricfio/ha-blueprint-motion-lighting/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ricfio/ha-blueprint-motion-lighting/releases/tag/v0.1.0
