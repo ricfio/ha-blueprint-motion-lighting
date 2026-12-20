@@ -79,6 +79,7 @@ Create an automation from the **Motion Lighting** blueprint and configure the fo
 | Brightness at Turn On | `30%` | Brightness used when turning lights on. Range: `1–100%`. |
 | Use Transitions (off) | `true` | Apply a transition when turning lights off. |
 | Manual Light Change | `Remove only the changed light` | Choose whether manually changing a managed light removes only that light or cancels the whole cycle. |
+| Turn-Off Countdown Timer | — | Optional `timer` helper that exposes the countdown while managed lights are waiting to turn off. Create a separate helper for each blueprint automation. |
 | Turn Off Transition | `2 s` | Turn-off transition duration. Range: `0–10 s`. |
 | Log Debug | `false` | Write diagnostic messages to the Home Assistant system log. |
 
@@ -94,6 +95,12 @@ Create an automation from the **Motion Lighting** blueprint and configure the fo
 8. When the timer expires, the lights managed by that cycle are turned off.
 
 By default, manually turning a managed light off or on removes only that light from the cycle. Set **Manual Light Change** to **Cancel the entire cycle** if one manual change should stop all automatic turn-off actions for the cycle. Lights that were already on before activation are not selected for that cycle.
+
+### Turn-off countdown helper
+
+The optional **Turn-Off Countdown Timer** input lets the automation update a Home Assistant `timer` helper while managed lights are waiting to turn off. Create a timer helper under **Settings → Devices & services → Helpers**, then select it in the blueprint. The timer starts after all motion sensors become inactive, is restarted after subsequent motion, and is cancelled if the cycle ends early. Leave the input empty to disable countdown reporting. Use a separate timer helper for each automation instance.
+
+The timer entity indicates whether a countdown is active and exposes its remaining time for use in a Timer card or other automations.
 
 ## Lux control
 

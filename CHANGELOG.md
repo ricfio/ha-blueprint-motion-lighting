@@ -13,10 +13,12 @@ and this project follows
 
 - Configurable manual light-change behavior for managed lights.
 - Manual changes can now remove only the changed light or cancel the entire cycle.
+- Optional timer helper to expose the remaining turn-off countdown.
 
 ### Fixed
 
 - Motion sensors in `unknown` or `unavailable` state no longer keep the no-motion timer active.
+- Cancelling the entire cycle no longer turns off the other managed lights.
 
 ## [0.1.0] - 2026-11-14
 
